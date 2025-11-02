@@ -982,17 +982,88 @@ function toggleDropdown(dropdown, show) {
 
 function animateAudioVisualizer(isPlaying) {
     const bars = document.querySelectorAll('.waveform-bar');
+    const visualizer = document.querySelector('.audio-visualizer');
+    
+    if (!bars.length) return;
 
     if (isPlaying) {
+        // Reset to CSS animation (fallback)
         bars.forEach((bar, index) => {
-            bar.style.animation = `audioWave 0.5s ease-in-out infinite alternate`;
-            bar.style.animationDelay = `${index * 0.1}s`;
+            bar.style.animation = `waveAnimation 0.6s cubic-bezier(0.45, 0, 0.55, 1) infinite`;
+            bar.style.animationDelay = `${(index % 5) * 0.08}s`;
+            bar.style.height = '20px';
         });
+        
+        // Try to connect to actual audio if available
+        connectAudioVisualizer(bars);
     } else {
+        // Stop animation and reset
         bars.forEach(bar => {
             bar.style.animation = '';
+            bar.style.height = '8px';
+            bar.style.opacity = '0.6';
         });
     }
+}
+
+// Web Audio API visualization for real audio analysis
+let audioContext = null;
+let analyser = null;
+let animationFrameId = null;
+
+function connectAudioVisualizer(bars) {
+    try {
+        // Get all audio elements on the page
+        const audioElements = document.querySelectorAll('audio');
+        if (!audioElements.length) return;
+
+        const audioElement = audioElements[audioElements.length - 1];
+        
+        // Initialize audio context if needed
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        // Create analyser if needed
+        if (!analyser) {
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            
+            // Connect audio element to analyser
+            if (!audioContext.createMediaElementAudioSource.connected) {
+                const source = audioContext.createMediaElementAudioSource(audioElement);
+                source.connect(analyser);
+                analyser.connect(audioContext.destination);
+            }
+        }
+
+        // Start visualization loop
+        startVisualization(bars, analyser);
+    } catch (e) {
+        console.log('Web Audio API not available, using CSS animation fallback');
+    }
+}
+
+function startVisualization(bars, analyser) {
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    
+    function animate() {
+        analyser.getByteFrequencyData(dataArray);
+        
+        bars.forEach((bar, index) => {
+            // Map frequency data to bar heights
+            const frequencyValue = dataArray[index * 3] || 0;
+            const normalizedValue = (frequencyValue / 255) * 100;
+            const height = Math.max(8, 10 + normalizedValue * 0.6);
+            
+            bar.style.height = height + 'px';
+            bar.style.opacity = 0.6 + (frequencyValue / 255) * 0.4;
+        });
+        
+        animationFrameId = requestAnimationFrame(animate);
+    }
+    
+    animate();
 }
 
 // Check model status on startup

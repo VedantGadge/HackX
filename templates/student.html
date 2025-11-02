@@ -31,7 +31,7 @@
         .header {
             grid-column: 1 / -1;
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border-bottom: 2px solid #10b981;
+            border-bottom: 2px solid #E2D4BA;
             padding: 25px 30px;
             border-radius: 16px;
             display: flex;
@@ -39,12 +39,12 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 20px;
-            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.15);
+            box-shadow: 0 10px 40px rgba(226, 212, 186, 0.12);
         }
 
         .header-title h1 {
             font-size: 1.8em;
-            background: linear-gradient(135deg, #10b981, #34d399);
+            background: linear-gradient(135deg, #E2D4BA, #E2D4BA);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -67,8 +67,8 @@
             align-items: center;
             gap: 8px;
             padding: 8px 14px;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid #10b981;
+            background: rgba(226, 212, 186, 0.10);
+            border: 1px solid #E2D4BA;
             border-radius: 8px;
             font-size: 0.9em;
         }
@@ -76,7 +76,7 @@
         .status-dot {
             width: 8px;
             height: 8px;
-            background: #10b981;
+            background: #E2D4BA;
             border-radius: 50%;
             animation: pulse-dot 2s infinite;
         }
@@ -111,8 +111,8 @@
         }
 
         .section:hover {
-            border-color: #10b981;
-            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.1);
+            border-color: #E2D4BA;
+            box-shadow: 0 10px 40px rgba(226, 212, 186, 0.08);
         }
 
         .section h2 {
@@ -120,7 +120,7 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 25px;
-            color: #10b981;
+            color: #E2D4BA;
             font-size: 1.4em;
         }
 
@@ -182,6 +182,12 @@
             box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
         }
 
+        .btn-control:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 3px rgba(139, 111, 79, 0.25);
+        }
+
         .btn-control:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -204,7 +210,7 @@
         .stat-value {
             font-size: 1.6em;
             font-weight: 700;
-            color: #10b981;
+            color: var(--primary-color);
         }
 
         .stat-label {
@@ -226,8 +232,8 @@
         }
 
         .transcript-item {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
-            border-left: 3px solid #10b981;
+            background: linear-gradient(135deg, rgba(226, 212, 186, 0.10), rgba(226, 212, 186, 0.05));
+            border-left: 3px solid var(--primary-color);
             padding: 12px;
             border-radius: 6px;
             margin-bottom: 10px;
@@ -278,15 +284,22 @@
             background: rgba(59, 130, 246, 0.2);
         }
 
+        .btn-transcript:focus-visible,
+        .btn-leave:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 3px rgba(139, 111, 79, 0.25);
+        }
+
         .notification {
             position: fixed;
             top: 30px;
             right: 30px;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
-            border-left: 4px solid #10b981;
+            background: linear-gradient(135deg, rgba(226, 212, 186, 0.10), rgba(226, 212, 186, 0.05));
+            border-left: 4px solid var(--primary-color);
             padding: 16px 20px;
             border-radius: 8px;
-            color: #10b981;
+            color: var(--primary-color);
             font-weight: 600;
             display: flex;
             align-items: center;
@@ -303,6 +316,16 @@
             to {
                 opacity: 1;
                 transform: translateX(0);
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
             }
         }
 
@@ -400,7 +423,7 @@
                 Transcript
             </h2>
 
-            <div class="transcript-container" id="transcriptContainer">
+            <div class="transcript-container" id="transcriptContainer" role="log" aria-live="polite" aria-relevant="additions text" aria-atomic="false">
                 <div style="text-align: center; color: #64748b; padding: 40px 20px;">
                     <i class="fas fa-feather" style="font-size: 2em; opacity: 0.5; margin-bottom: 10px; display: block;"></i>
                     <p>Transcript will appear here</p>
@@ -538,6 +561,8 @@
         function showNotification(message) {
             const notification = document.createElement('div');
             notification.className = 'notification';
+            notification.setAttribute('role', 'status');
+            notification.setAttribute('aria-live', 'polite');
             notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
             document.body.appendChild(notification);
 

@@ -1,0 +1,108 @@
+/* Swiper Styles */
+.demo-swiper-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(135deg, #F5F1ED 0%, #FFFBF7 100%);
+}
+
+.swiper-navigation {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  transform: translateY(-50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.swiper-arrow {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(217, 119, 102, 0.15);
+  border: 2px solid rgba(217, 119, 102, 0.3);
+  color: #D97766;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  pointer-events: auto;
+}
+
+.swiper-arrow:hover:not(.disabled) {
+  background: rgba(217, 119, 102, 0.25);
+  border-color: #D97766;
+}
+
+.swiper-arrow.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.demo-swiper-wrapper {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+  width: 100%;
+}
+
+.demo-slide {
+  min-width: 100%;
+  padding: 40px;
+  flex-shrink: 0;
+}
+
+.slide-label {
+  color: #222222;
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Swipe Dots */
+.swipe-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(217, 119, 102, 0.08);
+}
+
+.swipe-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(217, 119, 102, 0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.swipe-dot.active {
+  background: #D97766;
+  width: 30px;
+  border-radius: 6px;
+}
+
+.swipe-dot:hover {
+  background: rgba(217, 119, 102, 0.5);
+}
+
+@media (max-width: 768px) {
+  .demo-slide {
+    padding: 20px;
+  }
+
+  .swiper-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+}

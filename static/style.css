@@ -27,7 +27,7 @@
     --text-white: #ffffff;
     
     /* Accent Colors */
-    --accent-green: #10b981;
+    --accent-green: var(--primary-color);
     --accent-purple: #8b5cf6;
     --accent-orange: #f97316;
     --accent-pink: #ec4899;
@@ -86,6 +86,28 @@ body {
         radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.03) 0%, transparent 50%);
     background-attachment: fixed;
     overflow-x: hidden;
+}
+
+/* Accessibility: Focus visibility */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primary-800, #8B6F4F);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(139, 111, 79, 0.25);
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 /* Navigation - Minimal Clean Theme */
