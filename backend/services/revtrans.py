@@ -15,15 +15,22 @@ except Exception:
 
 # Get API key
 api_key = os.getenv("OPENAI_API_KEY")
-assert api_key, "Please set OPENAI_API_KEY (e.g., in your shell or a .env file)."
-
-# Use legacy OpenAI API for version 1.3.5
-openai.api_key = api_key
-logger.info("✅ OpenAI API key configured successfully")
+if not api_key:
+    logger.warning("⚠️ OPENAI_API_KEY not set - LLM features will be disabled")
+    openai.api_key = None
+else:
+    # Use legacy OpenAI API for version 1.3.5
+    openai.api_key = api_key
+    logger.info("✅ OpenAI API key configured successfully")
 
 
 # API Call
 def text_to_gloss(sentence: str):
+    if not api_key:
+        logger.warning("⚠️ OpenAI API key not set - using fallback tokenization")
+        # Simple fallback: split sentence into words, uppercase
+        return ' '.join(word.upper() for word in sentence.split() if word)
+    
     logger.info("🤖 LLM Call: text_to_gloss - Input: %s", sentence)
     prompt = f"""
     You are a sign language gloss generator.
@@ -47,6 +54,10 @@ def text_to_gloss(sentence: str):
 
 def gloss_to_english_llm(gloss_tokens):
     """Convert gloss tokens back to natural English sentence using LLM"""
+    if not api_key:
+        logger.warning("⚠️ OpenAI API key not set - using fallback")
+        return ' '.join(gloss_tokens).title()
+    
     logger.info("🤖 LLM Call: gloss_to_english_llm - Input: %s", gloss_tokens)
     gloss_string = ' '.join(gloss_tokens)
     

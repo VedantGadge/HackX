@@ -53,18 +53,20 @@ frontend/
 
 ### API Connection
 
-The frontend connects to the backend API using the URL configured in each HTML file. To change the backend URL:
+There are two ways the frontend connects to the backend API:
 
-**For Development (localhost):**
-```javascript
-// In templates/*.html, find this line:
-window.API_BASE_URL = 'http://localhost:8000';
-```
+1) React pages (e.g., `src/pages/Home.jsx`)
+- Now use a centralized config at `src/config/api.js`
+- Default base URL: `https://lamaq-signlink-hackx.hf.space`
+- Override with Vite env: `VITE_API_BASE_URL=https://your-backend.example.com`
 
-**For Production (deployed backend):**
-```javascript
-// Change to your deployed backend URL:
-window.API_BASE_URL = 'https://your-backend.hf.space';
+2) Static pages (e.g., under `templates/` and `static/`)
+- Default base URL in `static/config.js` is set to the deployed Space
+- You can override at runtime by setting a global in the HTML:
+```html
+<script>
+    window.API_BASE_URL = 'https://your-backend.example.com';
+\x3c/script>
 ```
 
 ### Key Configuration Points
@@ -76,9 +78,11 @@ window.API_BASE_URL = 'https://your-backend.hf.space';
    </script>
    ```
 
-2. **script.js** uses this configuration:
+2. **script.js** uses this configuration via `static/config.js`:
    ```javascript
-   const API_BASE_URL = window.API_BASE_URL || 'http://localhost:8000';
+    // In static/config.js
+    const DEPLOYED_DEFAULT = 'https://lamaq-signlink-hackx.hf.space';
+    const API_BASE_URL = window.API_BASE_URL || DEPLOYED_DEFAULT;
    // All fetch calls use: fetch(`${API_BASE_URL}/endpoint`)
    ```
 

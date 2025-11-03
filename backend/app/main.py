@@ -81,8 +81,8 @@ FRONTEND_DIR = os.path.join(os.path.dirname(BACKEND_DIR), "frontend")
 # For production deployment, frontend will be on Vercel
 if os.path.exists(FRONTEND_DIR):
     templates = Jinja2Templates(directory=os.path.join(FRONTEND_DIR, "templates"))
-    if os.path.exists(os.path.join(FRONTEND_DIR, "static")):
-        app.mount("/static", StaticFiles(directory=os.path.join(FRONTEND_DIR, "static")), name="static")
+    # if os.path.exists(os.path.join(FRONTEND_DIR, "static")):
+    #     app.mount("/static", StaticFiles(directory=os.path.join(FRONTEND_DIR, "static")), name="static")
     logger.info(f"✅ Frontend assets found at: {FRONTEND_DIR}")
 else:
     templates = None
@@ -449,11 +449,13 @@ def compose_video_from_gloss(gloss_tokens):
     try:
         logger.info(f"🎬 Concatenating {len(files)} videos using FFmpeg...")
         
-        # Use FFmpeg to concatenate videos directly
+        # Use FFmpeg to concatenate videos directly with re-encoding for compatibility
         result = subprocess.run([
             "ffmpeg", "-y", "-f", "concat", "-safe", "0",
             "-i", concat_file,
-            "-c", "copy",  # Copy codec (no re-encoding)
+            "-c:v", "libx264", "-preset", "fast", "-crf", "22",  # Re-encode video
+            "-c:a", "aac", "-b:a", "128k",  # Re-encode audio
+            "-pix_fmt", "yuv420p",  # Ensure compatible pixel format
             out_path
         ], capture_output=True, text=True)
         
@@ -1010,16 +1012,16 @@ async def websocket_student(websocket: WebSocket, room_id: str):
 
 # ==================== STARTUP ====================
 
-@app.on_event("startup")
-async def startup_event():
-    logger.info("🚀 Starting Sign Language Translator API")
-    logger.info(f"✅ Temporary output directory: {OUTPUT_DIR}")
-    logger.info(f"⚠️ Note: Files in {OUTPUT_DIR} are ephemeral and will be lost on restart")
-    logger.info(f"✅ Frontend directory: {FRONTEND_DIR}")
-    if model:
-        logger.info("✅ Gesture model loaded")
-    if letter_model:
-        logger.info("✅ Letter model loaded")
+# @app.on_event("startup")
+# async def startup_event():
+#     logger.info("🚀 Starting Sign Language Translator API")
+#     logger.info(f"✅ Temporary output directory: {OUTPUT_DIR}")
+#     logger.info(f"⚠️ Note: Files in {OUTPUT_DIR} are ephemeral and will be lost on restart")
+#     logger.info(f"✅ Frontend directory: {FRONTEND_DIR}")
+#     if model:
+#         logger.info("✅ Gesture model loaded")
+#     if letter_model:
+#         logger.info("✅ Letter model loaded")
 
 if __name__ == "__main__":
     import uvicorn

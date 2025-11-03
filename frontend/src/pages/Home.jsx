@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Rocket, 
   BookOpen, 
@@ -19,12 +19,83 @@ import Footer from '../components/Footer';
 import FeatureCard from '../components/FeatureCard';
 import Swiper from '../components/Swiper';
 import '../styles/Home.css';
+import { apiUrl, resolveVideoUrl } from '../config/api';
 
 function Home() {
   const [demoMode, setDemoMode] = useState(0);
+  const [videoUrl, setVideoUrl] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const prevBlobUrlRef = useRef(null);
 
   const scrollToDemo = () => {
     document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const generateVideo = async () => {
+    const input = document.getElementById('glossTokensInput');
+    if (!input || !input.value.trim()) {
+      alert('Please enter a sentence first');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(apiUrl('/reverse-translate-video'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value.trim() })
+      });
+
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+
+      if (!response.ok) {
+        // Prefer text for diagnostics on errors
+        const raw = await response.text().catch(() => `HTTP ${response.status}`);
+        console.error('Server returned non-OK for /reverse-translate-video:', response.status, raw);
+        throw new Error(`Server error ${response.status}: ${raw}`);
+      }
+
+      if (contentType.includes('application/json')) {
+        // Deployed/local variant that returns JSON { video_url }
+        const data = await response.json();
+        if (!data || !data.video_url) {
+          throw new Error('Invalid response from server: missing video_url');
+        }
+        setVideoUrl(resolveVideoUrl(String(data.video_url || '')));
+        // Revoke any previous blob URL if set
+        if (prevBlobUrlRef.current) {
+          URL.revokeObjectURL(prevBlobUrlRef.current);
+          prevBlobUrlRef.current = null;
+        }
+      } else if (contentType.includes('video/') || contentType.includes('application/octet-stream')) {
+        // Deployed variant returning the MP4 directly
+        const blob = await response.blob();
+        const objUrl = URL.createObjectURL(blob);
+        // Revoke prior blob URL to avoid leaks
+        if (prevBlobUrlRef.current) {
+          URL.revokeObjectURL(prevBlobUrlRef.current);
+        }
+        prevBlobUrlRef.current = objUrl;
+        setVideoUrl(objUrl);
+      } else {
+        // Unknown content-type; try to get raw text for debugging
+        const raw = await response.text().catch(() => '[unreadable body]');
+        console.error('Unexpected content-type from /reverse-translate-video:', contentType, raw);
+        throw new Error(`Unexpected content-type: ${contentType}. Body: ${raw}`);
+      }
+    } catch (error) {
+      console.error('Error generating video:', error);
+      alert('Failed to generate video: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fillSampleGloss = () => {
+    const input = document.getElementById('glossTokensInput');
+    if (input) {
+      input.value = 'We are going to college for exam';
+    }
   };
 
   return (
@@ -179,18 +250,29 @@ function Home() {
                         ></textarea>
                       </div>
                       <div className="button-group">
-                        <button className="control-button accent">
-                          <Video size={16} /> Generate Video
+                        <button className="control-button accent" onClick={generateVideo} disabled={isLoading}>
+                          <Video size={16} /> {isLoading ? 'Generating...' : 'Generate Video'}
                         </button>
-                        <button className="control-button secondary">
+                        <button className="control-button secondary" onClick={fillSampleGloss}>
                           <Wand2 size={16} /> Try Sample
                         </button>
                       </div>
                       <div className="video-container">
-                      <div className="video-placeholder">
-                        <Video size={56} />
-                        <p>Your sign language video will appear here</p>
-                      </div>
+                        {videoUrl ? (
+                          <video 
+                            controls 
+                            autoPlay 
+                            src={videoUrl} 
+                            style={{ width: '100%', maxWidth: '600px', borderRadius: '10px' }}
+                          >
+                            Your browser does not support the video tag.
+                          </video>
+                        ) : (
+                          <div className="video-placeholder">
+                            <Video size={56} />
+                            <p>Your sign language video will appear here</p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
